@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#F3EEE6">
+  <meta name="description" content="A fictional family travel dashboard for an old Android tablet, updated by a Grok Bot.">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="refresh" content="600">
+  <title>Family dashboard</title>
+  <style>
+    /* 1280x800 landscape kiosk. System fonts only. No animation. */
+    html, body { margin: 0; height: 100%; }
+    html { color-scheme: light; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    :root {
+      --paper: #F3EEE6;
+      --ink: #1C2430;
+      --muted: #4E5D6C;
+      --line: #E4D6C6;
+      --card: #FFFCF8;
+      --gold: #F0C14B;
+      --label: #8C5A2B;
+      --hero: #1C2430;
+      --hero-text: #F7F3EC;
+      --hero-sub: #D5DCE8;
+    }
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Roboto, "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, .note-body { -webkit-user-select: text; user-select: text; }
+    [hidden] { display: none !important; }
+    .wrap {
+      box-sizing: border-box;
+      height: 100%;
+      padding: 12px 18px 8px 18px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      height: 26px;
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .when { font-size: 16px; color: var(--muted); }
+    .hero {
+      background: var(--hero);
+      color: var(--hero-text);
+      border-radius: 16px;
+      padding: 12px 20px 12px 20px;
+      margin-top: 8px;
+    }
+    .hero.is-home { background: #1B433C; }
+    .kicker {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .hero-label {
+      margin: 2px 0 0 0;
+      font-size: 40px;
+      line-height: 1.05;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .hero-sub {
+      margin-top: 4px;
+      font-size: 20px;
+      line-height: 1.2;
+      color: var(--hero-sub);
+    }
+    .note { margin-top: 8px; }
+    .note-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .note-body {
+      margin-top: 2px;
+      font-size: 18px;
+      line-height: 1.3;
+      max-height: 2.6em;
+      overflow: hidden;
+    }
+    .preview-flag {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--gold);
+    }
+    .row {
+      display: flex;
+      flex: 1 1 auto;
+      min-height: 0;
+      margin-top: 10px;
+    }
+    .gap { flex: 0 0 12px; width: 12px; }
+    .col {
+      box-sizing: border-box;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .col-left { flex: 0 0 46%; }
+    .col-right { flex: 1 1 auto; }
+    .section-title {
+      margin: 0 0 6px 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--label);
+    }
+    .dinner-title {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+    .wx-nowline { display: flex; align-items: baseline; }
+    .wx-now {
+      font-size: 52px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      line-height: 0.9;
+    }
+    .wx-cond {
+      margin-left: 12px;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .wx-stats {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+    }
+    .stat span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--label);
+    }
+    .stat b {
+      display: block;
+      margin-top: 1px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .wx-tonight {
+      margin-top: 6px;
+      font-size: 15px;
+      line-height: 1.3;
+      color: var(--muted);
+      max-height: 2.6em;
+      overflow: hidden;
+    }
+    .wx-forecast {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 15px;
+    }
+    .wx-forecast td {
+      padding: 4px 0;
+      border-top: 1px solid var(--line);
+      vertical-align: baseline;
+    }
+    .wx-forecast .day { width: 64px; font-weight: 700; color: var(--label); }
+    .wx-forecast .head { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--label); }
+    .wx-forecast .pop, .wx-forecast .lo { text-align: right; color: var(--muted); }
+    .wx-forecast tr:first-child td { border-top: 0; padding-bottom: 1px; }
+    .wx-forecast .pop { width: 72px; }
+    .wx-forecast .hi, .wx-forecast .lo { width: 44px; }
+    .wx-forecast .hi { text-align: right; font-weight: 700; }
+    .dinner-name { font-size: 22px; font-weight: 700; line-height: 1.2; }
+    .dinner-note { margin-top: 3px; font-size: 15px; line-height: 1.3; color: var(--muted); }
+    .empty { font-size: 16px; color: var(--muted); }
+    .event {
+      padding: 7px 0 7px 10px;
+      border-top: 1px solid var(--line);
+      border-left: 3px solid transparent;
+    }
+    .event:first-child { border-top: 0; padding-top: 2px; }
+    .event.is-today { border-left-color: var(--label); }
+    .event-when {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--label);
+    }
+    .kind {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .event-title {
+      margin-top: 1px;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .event-meta { margin-top: 1px; font-size: 15px; color: var(--muted); }
+    .foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 36px;
+      margin-top: 8px;
+    }
+    .foot-note { font-size: 13px; color: var(--muted); }
+    .switcher { display: flex; align-items: center; }
+    .preview-label { font-size: 13px; color: var(--muted); margin-right: 4px; }
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 6px 10px;
+      margin-left: 6px;
+      border-radius: 8px;
+      border: 1px solid #D5C4AE;
+      background: var(--card);
+      color: var(--ink);
+    }
+    button.on {
+      background: var(--ink);
+      color: var(--hero-text);
+      border-color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand" id="brand">Family dashboard</div>
+      <div class="when" id="clock"></div>
+    </header>
+
+    <section class="hero" id="hero">
+      <div class="kicker" id="kicker"></div>
+      <h1 class="hero-label" id="heroLabel">Loading the dashboard…</h1>
+      <div class="hero-sub" id="heroSub"></div>
+      <div class="note">
+        <div class="note-label" id="noteLabel"></div>
+        <div class="note-body" id="noteBody"></div>
+      </div>
+      <div class="preview-flag" id="previewFlag" hidden>Sample trip. The saved status is unchanged.</div>
+    </section>
+
+    <div class="row">
+      <section class="col col-left">
+        <h2 class="section-title" id="weatherTitle">Weather</h2>
+        <div id="weatherBox"></div>
+        <h2 class="section-title dinner-title">Tonight's dinner</h2>
+        <div id="dinnerBox"></div>
+      </section>
+      <div class="gap"></div>
+      <section class="col col-right">
+        <h2 class="section-title">Coming up</h2>
+        <div id="eventsBox"></div>
+      </section>
+    </div>
+
+    <footer class="foot">
+      <div class="foot-note" id="updated"></div>
+      <div class="switcher" id="switcher" hidden></div>
+    </footer>
+  </div>
+
+  <noscript>This dashboard needs JavaScript to read data.json.</noscript>
+
+  <script>
+    var saved = null;
+    var viewingId = "";
+
+    function empty(node) {
+      while (node.firstChild) node.removeChild(node.firstChild);
+    }
+
+    function el(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+
+    function zoneParts(date, tz) {
+      var fmt = new Intl.DateTimeFormat("en-US", {
+        timeZone: tz,
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      });
+      var map = {};
+      var list = fmt.formatToParts(date);
+      var i;
+      for (i = 0; i < list.length; i++) map[list[i].type] = list[i].value;
+      return map;
+    }
+
+    function todayISO(tz) {
+      try {
+        var fmt = new Intl.DateTimeFormat("en-US", {
+          timeZone: tz,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        });
+        var map = {};
+        var list = fmt.formatToParts(new Date());
+        var i;
+        for (i = 0; i < list.length; i++) map[list[i].type] = list[i].value;
+        return map.year + "-" + map.month + "-" + map.day;
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function formatClock(tz, tzLabel) {
+      try {
+        var map = zoneParts(new Date(), tz);
+        return map.weekday + ", " + map.month + " " + map.day + "  ·  " + map.hour + ":" + map.minute + " " + map.dayPeriod + " " + tzLabel;
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function formatUpdated(iso, tz, tzLabel) {
+      if (!iso) return "";
+      try {
+        var fmt = new Intl.DateTimeFormat("en-US", {
+          timeZone: tz,
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true
+        });
+        return "Updated " + fmt.format(new Date(iso)) + " " + tzLabel;
+      } catch (e) {
+        return "Updated " + iso;
+      }
+    }
+
+    function deg(n) { return String(n) + "\u00B0"; }
+
+    function dateBits(dateStr) {
+      var y = parseInt(dateStr.slice(0, 4), 10);
+      var m = parseInt(dateStr.slice(5, 7), 10);
+      var d = parseInt(dateStr.slice(8, 10), 10);
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+
+    function eventWhen(dateStr, today) {
+      var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      var days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      var dt = dateBits(dateStr);
+      var md = months[dt.getUTCMonth()] + " " + dt.getUTCDate();
+      if (dateStr === today) return "Today, " + md;
+      return days[dt.getUTCDay()] + ", " + md;
+    }
+
+    function forecastLabel(dateStr) {
+      var days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      var dt = dateBits(dateStr);
+      return days[dt.getUTCDay()] + " " + dt.getUTCDate();
+    }
+
+    function kindLabel(kind) {
+      if (kind === "school") return "School";
+      if (kind === "trip") return "Trip";
+      if (kind === "other") return "Other";
+      return "Family";
+    }
+
+    function showProblem(message) {
+      if (saved) return;
+      document.getElementById("heroLabel").textContent = "Dashboard needs an update";
+      document.getElementById("heroSub").textContent = message;
+    }
+
+    function scenarioById(id) {
+      var list = saved.demo && saved.demo.scenarios ? saved.demo.scenarios : [];
+      var i;
+      for (i = 0; i < list.length; i++) {
+        if (list[i].id === id) return list[i];
+      }
+      return null;
+    }
+
+    function displayTraveler() {
+      var traveler = saved.traveler || {};
+      var active = saved.demo ? saved.demo.activeId : "";
+      if (viewingId && viewingId !== active) {
+        var sample = scenarioById(viewingId);
+        if (sample) {
+          return {
+            name: traveler.name,
+            kicker: traveler.kicker,
+            noteLabel: traveler.noteLabel,
+            city: sample.city,
+            atHome: sample.atHome,
+            label: sample.label,
+            countdown: sample.countdown,
+            note: sample.note
+          };
+        }
+      }
+      return traveler;
+    }
+
+    function addStat(parent, label, value) {
+      var box = el("div", "stat");
+      box.appendChild(el("span", null, label));
+      box.appendChild(el("b", null, value));
+      parent.appendChild(box);
+    }
+
+    function renderWeather(weather, today) {
+      var box = document.getElementById("weatherBox");
+      empty(box);
+      if (!weather || weather.temperatureF == null) {
+        box.appendChild(el("div", "empty", "Weather shows up after the next update."));
+        return;
+      }
+      var now = el("div", "wx-nowline");
+      now.appendChild(el("div", "wx-now", deg(weather.temperatureF) + "F"));
+      now.appendChild(el("div", "wx-cond", weather.condition || ""));
+      box.appendChild(now);
+
+      var stats = el("div", "wx-stats");
+      addStat(stats, "Feels", deg(weather.feelsLikeF));
+      addStat(stats, "Wind", String(weather.windMph) + " mph");
+      addStat(stats, "Humidity", String(weather.humidity) + "%");
+      addStat(stats, "Chance", String(weather.precipChanceToday) + "%");
+      box.appendChild(stats);
+
+      if (weather.tonight) box.appendChild(el("div", "wx-tonight", weather.tonight));
+
+      var forecast = weather.forecast || [];
+      var rows = [];
+      var i;
+      for (i = 0; i < forecast.length; i++) {
+        if (today && forecast[i].date < today) continue;
+        rows.push(forecast[i]);
+        if (rows.length === 4) break;
+      }
+      if (!rows.length) return;
+      var table = document.createElement("table");
+      table.className = "wx-forecast";
+      var head = document.createElement("tr");
+      head.appendChild(el("td", null, ""));
+      head.appendChild(el("td", null, ""));
+      head.appendChild(el("td", "pop head", "Precip"));
+      head.appendChild(el("td", "hi head", "High"));
+      head.appendChild(el("td", "lo head", "Low"));
+      table.appendChild(head);
+      for (i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        var tr = document.createElement("tr");
+        tr.appendChild(el("td", "day", forecastLabel(row.date)));
+        tr.appendChild(el("td", null, row.condition || ""));
+        tr.appendChild(el("td", "pop", String(row.precipChance) + "%"));
+        tr.appendChild(el("td", "hi", deg(row.highF)));
+        tr.appendChild(el("td", "lo", deg(row.lowF)));
+        table.appendChild(tr);
+      }
+      box.appendChild(table);
+    }
+
+    function renderDinner(dinner) {
+      var box = document.getElementById("dinnerBox");
+      empty(box);
+      if (!dinner) {
+        box.appendChild(el("div", "empty", "Dinner will show up after the next update."));
+        return;
+      }
+      var name = dinner.name ? dinner.name : "No dinner plan yet";
+      box.appendChild(el("div", "dinner-name", name));
+      if (dinner.note) box.appendChild(el("div", "dinner-note", dinner.note));
+    }
+
+    function upcomingEvents(list, today) {
+      var copy = [];
+      var i;
+      for (i = 0; i < list.length; i++) {
+        if (!today || list[i].date >= today) {
+          copy.push({ item: list[i], index: i });
+        }
+      }
+      copy.sort(function (a, b) {
+        if (a.item.date < b.item.date) return -1;
+        if (a.item.date > b.item.date) return 1;
+        return a.index - b.index;
+      });
+      var out = [];
+      for (i = 0; i < copy.length && i < 5; i++) out.push(copy[i].item);
+      return out;
+    }
+
+    function renderEvents(list, today) {
+      var box = document.getElementById("eventsBox");
+      empty(box);
+      var events = upcomingEvents(list || [], today);
+      if (!events.length) {
+        box.appendChild(el("div", "empty", "Nothing coming up."));
+        return;
+      }
+      var i;
+      for (i = 0; i < events.length; i++) {
+        var ev = events[i];
+        var card = el("div", "event" + (ev.date === today ? " is-today" : ""));
+        var when = el("div", "event-when");
+        when.appendChild(el("span", null, eventWhen(ev.date, today) + "  ·  " + (ev.time || "")));
+        when.appendChild(el("span", "kind", kindLabel(ev.kind)));
+        card.appendChild(when);
+        card.appendChild(el("div", "event-title", ev.title || ""));
+        var bits = [];
+        if (ev.who) bits.push(ev.who);
+        if (ev.place) bits.push(ev.place);
+        if (bits.length) card.appendChild(el("div", "event-meta", bits.join("  ·  ")));
+        box.appendChild(card);
+      }
+    }
+
+    function bindScenario(button, id) {
+      button.onclick = function () {
+        viewingId = id;
+        paint();
+      };
+    }
+
+    function renderSwitcher() {
+      var box = document.getElementById("switcher");
+      empty(box);
+      var demo = saved.demo;
+      if (!demo || !demo.showSwitcher) {
+        box.hidden = true;
+        return;
+      }
+      box.hidden = false;
+      box.appendChild(el("span", "preview-label", "Try a trip"));
+      var list = demo.scenarios || [];
+      var i;
+      for (i = 0; i < list.length; i++) {
+        var button = el("button", list[i].id === viewingId ? "on" : "", list[i].button || list[i].id);
+        button.type = "button";
+        bindScenario(button, list[i].id);
+        box.appendChild(button);
+      }
+    }
+
+    function paint() {
+      if (!saved) return;
+      var family = saved.family || {};
+      var tz = family.timezone || "UTC";
+      var tzLabel = family.timezoneLabel || "";
+      var today = todayISO(tz);
+      var traveler = displayTraveler();
+      var active = saved.demo ? saved.demo.activeId : "";
+      var preview = Boolean(viewingId && viewingId !== active);
+
+      document.title = family.displayName || "Family dashboard";
+      document.getElementById("brand").textContent = family.displayName || "Family dashboard";
+      document.getElementById("clock").textContent = formatClock(tz, tzLabel);
+      document.getElementById("hero").className = "hero " + (traveler.atHome ? "is-home" : "is-away");
+      document.getElementById("kicker").textContent = traveler.kicker || "";
+      document.getElementById("heroLabel").textContent = traveler.label || "";
+      document.getElementById("heroSub").textContent = traveler.countdown || "";
+      document.getElementById("noteLabel").textContent = traveler.noteLabel || "";
+      document.getElementById("noteBody").textContent = traveler.note || "";
+      document.getElementById("previewFlag").hidden = !preview;
+      document.getElementById("weatherTitle").textContent = (saved.home && saved.home.city ? saved.home.city : "Home") + " weather";
+
+      renderWeather(saved.weather, today);
+      renderDinner(saved.dinner);
+      renderEvents(saved.events, today);
+      renderSwitcher();
+
+      var updated = formatUpdated(saved.updatedAt, tz, tzLabel);
+      if (saved.demo && saved.demo.showSwitcher) updated += "  ·  Fictional demo";
+      document.getElementById("updated").textContent = updated;
+    }
+
+    function renderAll(data) {
+      saved = data;
+      viewingId = data.demo && data.demo.activeId ? data.demo.activeId : "";
+      paint();
+    }
+
+    function loadData() {
+      var xhr = new XMLHttpRequest();
+      xhr.timeout = 20000;
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4) return;
+        if (xhr.status === 200) {
+          try {
+            renderAll(JSON.parse(xhr.responseText));
+          } catch (e) {
+            showProblem("data.json is not valid JSON.");
+          }
+          return;
+        }
+        if (xhr.status === 0) {
+          showProblem("Open this page from a small local server so it can read data.json. From this folder: python3 -m http.server");
+          return;
+        }
+        showProblem("Could not read data.json (" + xhr.status + ").");
+      };
+      xhr.ontimeout = function () {
+        showProblem("data.json took too long to load.");
+      };
+      xhr.open("GET", "data.json?t=" + new Date().getTime(), true);
+      xhr.send();
+    }
+
+    loadData();
+    setInterval(loadData, 10 * 60 * 1000);
+    setInterval(function () {
+      if (saved) paint();
+    }, 30 * 1000);
+  </script>
+</body>
+</html>

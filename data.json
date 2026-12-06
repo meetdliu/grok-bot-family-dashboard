@@ -1,0 +1,173 @@
+{
+  "$schema": "./schema/dashboard.schema.json",
+  "updatedAt": "2026-12-05T23:37:52-07:00",
+  "family": {
+    "displayName": "Hale Family",
+    "timezone": "America/Denver",
+    "timezoneLabel": "MT"
+  },
+  "home": {
+    "city": "Denver",
+    "region": "Colorado",
+    "latitude": 39.7392,
+    "longitude": -104.9903,
+    "nwsOffice": "BOU",
+    "nwsGridX": 63,
+    "nwsGridY": 62
+  },
+  "traveler": {
+    "name": "Morgan",
+    "kicker": "Where is Morgan?",
+    "noteLabel": "Note from Morgan",
+    "city": "Los Angeles",
+    "atHome": false,
+    "label": "Morgan is in Los Angeles",
+    "countdown": "Home Wednesday evening",
+    "returnDate": "2026-12-09",
+    "note": "The hotel coffee is terrible and I miss you. FaceTime at 7:30. Love, Morgan"
+  },
+  "weather": {
+    "asOf": "2026-12-05T23:37:52-07:00",
+    "source": "nws",
+    "condition": "Light Snow",
+    "temperatureF": 32,
+    "feelsLikeF": 29,
+    "humidity": 89,
+    "windMph": 3,
+    "todayHighF": 34,
+    "todayLowF": 15,
+    "precipChanceToday": 89,
+    "tonight": "Snow and patchy fog. Cloudy. Low around 25, with temperatures rising to around 28 overnight.",
+    "forecast": [
+      {
+        "date": "2026-12-06",
+        "weekday": "Sun",
+        "condition": "Light Snow",
+        "highF": 34,
+        "lowF": 15,
+        "precipChance": 89
+      },
+      {
+        "date": "2026-12-07",
+        "weekday": "Mon",
+        "condition": "Sunny",
+        "highF": 40,
+        "lowF": 14,
+        "precipChance": 0
+      },
+      {
+        "date": "2026-12-08",
+        "weekday": "Tue",
+        "condition": "Sunny",
+        "highF": 40,
+        "lowF": 16,
+        "precipChance": 0
+      },
+      {
+        "date": "2026-12-09",
+        "weekday": "Wed",
+        "condition": "Sunny",
+        "highF": 48,
+        "lowF": 24,
+        "precipChance": 0
+      }
+    ]
+  },
+  "dinner": {
+    "name": "Baked potato bar",
+    "note": "Toppings are in the blue tub. Robin starts the oven at 5:00.",
+    "status": "planned"
+  },
+  "events": [
+    {
+      "date": "2026-12-06",
+      "weekday": "Sun",
+      "title": "Library craft hour",
+      "time": "2:00–3:00 PM MT",
+      "place": "Public library",
+      "who": "Jules and Casey",
+      "kind": "family"
+    },
+    {
+      "date": "2026-12-08",
+      "weekday": "Tue",
+      "title": "School music program",
+      "time": "4:30–5:15 PM MT",
+      "place": "School auditorium",
+      "who": "Robin",
+      "kind": "school"
+    },
+    {
+      "date": "2026-12-09",
+      "weekday": "Wed",
+      "title": "Flight home",
+      "time": "6:40–7:30 PM MT",
+      "place": "Airport",
+      "who": "Morgan",
+      "kind": "trip"
+    },
+    {
+      "date": "2026-12-12",
+      "weekday": "Sat",
+      "title": "Neighborhood cookie swap",
+      "time": "3:00–5:00 PM MT",
+      "place": "Community center",
+      "who": "Family",
+      "kind": "family"
+    },
+    {
+      "date": "2026-12-17",
+      "weekday": "Thu",
+      "title": "Winter concert",
+      "time": "6:30–7:30 PM MT",
+      "place": "School auditorium",
+      "who": "Robin and Jules",
+      "kind": "school"
+    },
+    {
+      "date": "2026-12-19",
+      "weekday": "Sat",
+      "title": "Park skating",
+      "time": "11:00 AM–12:30 PM MT",
+      "place": "Park rink",
+      "who": "Family",
+      "kind": "family"
+    }
+  ],
+  "demo": {
+    "showSwitcher": true,
+    "activeId": "los-angeles",
+    "scenarios": [
+      {
+        "id": "home",
+        "button": "Home",
+        "city": "Denver",
+        "atHome": true,
+        "label": "Morgan is home in Denver tonight",
+        "countdown": "Home tonight",
+        "returnDate": "2026-12-06",
+        "note": "Soup is on the stove. Save me a seat between Robin and Jules."
+      },
+      {
+        "id": "los-angeles",
+        "button": "Los Angeles",
+        "city": "Los Angeles",
+        "atHome": false,
+        "label": "Morgan is in Los Angeles",
+        "countdown": "Home Wednesday evening",
+        "returnDate": "2026-12-09",
+        "note": "The hotel coffee is terrible and I miss you. FaceTime at 7:30. Love, Morgan"
+      },
+      {
+        "id": "new-york",
+        "button": "New York",
+        "city": "New York",
+        "atHome": false,
+        "label": "Morgan is in New York",
+        "countdown": "Home Friday evening",
+        "returnDate": "2026-12-11",
+        "note": "The train was late and the bagels were worth it. I will call before bedtime."
+      }
+    ]
+  }
+}

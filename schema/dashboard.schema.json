@@ -1,0 +1,368 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/meetdliu/grok-bot-family-dashboard/blob/main/schema/dashboard.schema.json",
+  "title": "Family travel dashboard",
+  "description": "Document rendered by index.html. A Grok Bot updates this file; the tablet never calls a calendar or weather API itself. Unknown keys are rejected so a typo fails validation instead of silently disappearing from the kiosk. Use first names, city names, and generic places. Do not put street addresses, emails, or web links in any string. home.latitude and home.longitude are published with the page: use a city-center or weather-grid point, not a house.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "updatedAt",
+    "family",
+    "home",
+    "traveler",
+    "weather",
+    "dinner",
+    "events",
+    "demo"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional pointer to this schema for editors. The page does not fetch it."
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$",
+      "description": "When the bot last wrote the file, in the family timezone, with a numeric offset."
+    },
+    "family": { "$ref": "#/$defs/family" },
+    "home": { "$ref": "#/$defs/home" },
+    "traveler": { "$ref": "#/$defs/traveler" },
+    "weather": { "$ref": "#/$defs/weather" },
+    "dinner": { "$ref": "#/$defs/dinner" },
+    "events": {
+      "type": "array",
+      "maxItems": 12,
+      "description": "Soonest first. The page shows the next five events that are today or later and hides the rest.",
+      "items": { "$ref": "#/$defs/event" }
+    },
+    "demo": { "$ref": "#/$defs/demo" }
+  },
+  "$defs": {
+    "family": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Names and the clock timezone. displayName is the header on the tablet.",
+      "required": ["displayName", "timezone", "timezoneLabel"],
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Short household name, for example Hale Family."
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_+-]+(?:/[A-Za-z0-9_+-]+)+$",
+          "description": "IANA timezone for the clock and for deciding which events are still upcoming. Example: America/Denver."
+        },
+        "timezoneLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5,
+          "description": "Short label printed next to the clock, such as MT, PT, CT, or ET."
+        }
+      }
+    },
+    "home": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Where the tablet lives. Weather is fetched for this point. The page shows home.city and does not show the coordinates.",
+      "required": ["city", "region", "latitude", "longitude", "nwsOffice", "nwsGridX", "nwsGridY"],
+      "properties": {
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "City name shown as the weather heading."
+        },
+        "region": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "State or region. Not shown on the tablet. Helps a human check the gridpoint."
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90,
+          "description": "Decimal degrees. Use a city center or the National Weather Service grid for the area, not a rooftop."
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180,
+          "description": "Decimal degrees. Same privacy rule as latitude."
+        },
+        "nwsOffice": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "description": "National Weather Service forecast office id, such as BOU. From api.weather.gov/points/{lat},{lon} property gridId."
+        },
+        "nwsGridX": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500,
+          "description": "gridX from the points response."
+        },
+        "nwsGridY": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500,
+          "description": "gridY from the points response."
+        }
+      }
+    },
+    "traveler": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The parent who is sometimes away. This is the hero on the tablet.",
+      "required": ["name", "kicker", "noteLabel", "city", "atHome", "label", "countdown", "returnDate", "note"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "First name only."
+        },
+        "kicker": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Small line above the hero, for example Where is Morgan?"
+        },
+        "noteLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Label above the note, for example Note from Morgan."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "City they are in today. City name only."
+        },
+        "atHome": {
+          "type": "boolean",
+          "description": "True when they will sleep at home tonight. The hero color follows this."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "One line a child can read from across the room."
+        },
+        "countdown": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "When they are home next, in plain words. Examples: Home tonight, Home Wednesday evening."
+        },
+        "returnDate": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Calendar date they are next home. Not printed; the countdown line is."
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "One or two short sentences. First names only."
+        }
+      }
+    },
+    "weather": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Home forecast already summarized. scripts/fetch-nws-weather.js rewrites this block from the National Weather Service.",
+      "required": [
+        "asOf",
+        "source",
+        "condition",
+        "temperatureF",
+        "feelsLikeF",
+        "humidity",
+        "windMph",
+        "todayHighF",
+        "todayLowF",
+        "precipChanceToday",
+        "tonight",
+        "forecast"
+      ],
+      "properties": {
+        "asOf": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})$"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["sample", "nws"],
+          "description": "sample is a hand-written snapshot. nws means scripts/fetch-nws-weather.js wrote the numbers."
+        },
+        "condition": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "temperatureF": { "type": "integer", "minimum": -80, "maximum": 140 },
+        "feelsLikeF": { "type": "integer", "minimum": -80, "maximum": 140 },
+        "humidity": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "windMph": { "type": "integer", "minimum": 0, "maximum": 200 },
+        "todayHighF": {
+          "type": "integer",
+          "minimum": -80,
+          "maximum": 140,
+          "description": "Daytime high for the family's local date when that period is still in the forecast. Otherwise the next daytime high."
+        },
+        "todayLowF": {
+          "type": "integer",
+          "minimum": -80,
+          "maximum": 140,
+          "description": "Low for the night that starts on the same local date as todayHighF. Must be less than or equal to todayHighF."
+        },
+        "precipChanceToday": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "tonight": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "One or two sentences about the coming night. The page clips this to two lines."
+        },
+        "forecast": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "description": "Upcoming days, soonest first. The page shows four.",
+          "items": { "$ref": "#/$defs/forecastDay" }
+        }
+      }
+    },
+    "forecastDay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "weekday", "condition", "highF", "lowF", "precipChance"],
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "weekday": {
+          "type": "string",
+          "enum": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+          "description": "English abbreviation for date. The validator checks that it matches."
+        },
+        "condition": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "highF": { "type": "integer", "minimum": -80, "maximum": 140 },
+        "lowF": { "type": "integer", "minimum": -80, "maximum": 140 },
+        "precipChance": { "type": "integer", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "dinner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "note", "status"],
+      "properties": {
+        "name": {
+          "type": ["string", "null"],
+          "maxLength": 48,
+          "description": "Meal name, or null when the plan is unknown."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "One line about timing or who is cooking. Empty string is allowed."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["planned", "ready", "unknown"],
+          "description": "planned: there is a meal. ready: it is decided and shopped for. unknown: the bot could not find a plan. The page prints the name and the note, not this word."
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "weekday", "title", "time", "place", "who", "kind"],
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "weekday": {
+          "type": "string",
+          "enum": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "time": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Clock time as the family will read it, including the timezone label. Example: 2:00–3:00 PM MT."
+        },
+        "place": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Generic place such as Public library or School auditorium. No street address. Empty string is allowed."
+        },
+        "who": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "First names, or Family. Empty string is allowed."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["family", "school", "trip", "other"]
+        }
+      }
+    },
+    "demo": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional trip switcher for the public demo. Set showSwitcher to false on a real tablet.",
+      "required": ["showSwitcher", "activeId", "scenarios"],
+      "properties": {
+        "showSwitcher": {
+          "type": "boolean",
+          "description": "When true, the page shows trip buttons and a Fictional demo note. When false, only traveler is shown."
+        },
+        "activeId": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Id of the scenario that matches traveler. Empty string is allowed when the switcher is off. When the switcher is on, this id must exist and that scenario must copy the traveler fields."
+        },
+        "scenarios": {
+          "type": "array",
+          "maxItems": 6,
+          "items": { "$ref": "#/$defs/scenario" }
+        }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A sample trip the buttons can preview in the browser. Clicking a button does not change the file.",
+      "required": ["id", "button", "city", "atHome", "label", "countdown", "returnDate", "note"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "button": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "city": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "atHome": { "type": "boolean" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "countdown": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "returnDate": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "note": { "type": "string", "minLength": 1, "maxLength": 140 }
+      }
+    }
+  }
+}
